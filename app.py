@@ -33,12 +33,13 @@ def on_change_checkbox(current_key):
 
 #LLEGIR EL DATASET-------------------------------------------------------------------------------------------------------------
 # Buscar tots els fitxers que segueixen el patró
+print("Llegint el dataset")
 all_files = sorted(glob.glob("./dat/apps_part_*.xz"))
 
 # Llegir tots els fitxers en una llista de DataFrames i concatenar-los
 df_list = [pd.read_csv(file, low_memory=False) for file in all_files]
 df = pd.concat(df_list, ignore_index=True)
-
+print("Dataset llegit")
 #Interfície a Streamlit--------------------------------------------------------------------------------------------------------
 
 #Configuració per ampliar els marges
