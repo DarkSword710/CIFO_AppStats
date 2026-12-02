@@ -37,8 +37,9 @@ print("Llegint el dataset")
 all_files = sorted(glob.glob("./dat/apps_part_*.xz"))
 
 # Llegir tots els fitxers en una llista de DataFrames i concatenar-los
-df_list = [pd.read_csv(file, low_memory=False) for file in all_files]
-df = pd.concat(df_list, ignore_index=True)
+#df_list = [pd.read_csv(file, low_memory=False) for file in all_files]
+#df = pd.concat(df_list, ignore_index=True)
+df = pd.read_csv(all_files[0], low_memory=False)
 print("Dataset llegit")
 #Interfície a Streamlit--------------------------------------------------------------------------------------------------------
 
