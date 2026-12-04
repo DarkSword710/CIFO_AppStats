@@ -33,14 +33,23 @@ def on_change_checkbox(current_key):
 
 #LLEGIR EL DATASET-------------------------------------------------------------------------------------------------------------
 # Buscar tots els fitxers que segueixen el patró
-print("Llegint el dataset")
 all_files = sorted(glob.glob("./dat/apps_part_*.xz"))
 
+'''
 # Llegir tots els fitxers en una llista de DataFrames i concatenar-los
-#df_list = [pd.read_csv(file, low_memory=False) for file in all_files]
-#df = pd.concat(df_list, ignore_index=True)
-df = pd.read_csv(all_files[0], low_memory=False)
-print("Dataset llegit")
+df_list = [pd.read_csv(file, low_memory=False) for file in all_files]
+df = pd.concat(df_list, ignore_index=True)
+'''
+df = pd.read_csv('./dat/apps.xz')
+
+#Crear columnes amb la mitjana de puntuació i preu d'ambdues botigues
+df['Rating_Avg'] = df[['Rating_Google', 'Rating_Apple']].mean(axis=1).round(1)
+df['Price_Avg'] = df[['Price_Google', 'Price_Apple']].mean(axis=1).round(2)
+
+#Crea una columna amb noms a utilitzar pels gráfics
+df['Display_Name'] = df['Name_Google'].fillna(df['Name_Apple'])
+df['Display_Dev'] = df['Dev_Google'].fillna(df['Dev_Apple'])
+
 #Interfície a Streamlit--------------------------------------------------------------------------------------------------------
 
 #Configuració per ampliar els marges
@@ -365,3 +374,4 @@ with tab_about:
     st.page_link("https://www.kaggle.com/datasets/gauthamp10/apple-appstore-apps",
                      label="Kaggle - Apple AppStore Apps - by Gautham Prakash",
                      icon="🔗")
+    st.text("Dataset filtered so that Google Play Store apps have at least 5k downloads and Apple App Store apps have 10 reviews.")
