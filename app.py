@@ -35,11 +35,6 @@ def on_change_checkbox(current_key):
 # Buscar tots els fitxers que segueixen el patró
 all_files = sorted(glob.glob("./dat/apps_part_*.xz"))
 
-'''
-# Llegir tots els fitxers en una llista de DataFrames i concatenar-los
-df_list = [pd.read_csv(file, low_memory=False) for file in all_files]
-df = pd.concat(df_list, ignore_index=True)
-'''
 df = pd.read_csv('./dat/apps.xz')
 
 #Crear columnes amb la mitjana de puntuació i preu d'ambdues botigues
