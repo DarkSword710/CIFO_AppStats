@@ -32,9 +32,6 @@ def on_change_checkbox(current_key):
             st.session_state[key] = False
 
 #LLEGIR EL DATASET-------------------------------------------------------------------------------------------------------------
-# Buscar tots els fitxers que segueixen el patró
-all_files = sorted(glob.glob("./dat/apps_part_*.xz"))
-
 df = pd.read_csv('./dat/apps.xz')
 
 #Crear columnes amb la mitjana de puntuació i preu d'ambdues botigues
@@ -54,15 +51,29 @@ st.set_page_config(
 )
 
 #Sidebar: Camps utilitzats per filtrar el dataset------------------------------------------------------------------------------
-name = st.sidebar.text_input("Name:")
+st.sidebar.title("Filters:")
 
-dev = st.sidebar.text_input("Developer:")
+name = st.sidebar.text_input("Name:",
+                             help="Searches apps whose names contain what is typed in this field. " \
+                                "Both Google Play Store and Apple App Store names are taken into account.",
+                             placeholder="Example: WhatsApp")
+
+dev = st.sidebar.text_input("Developer:",
+                            help="Searches apps whose developer's name contain what is typed in this field. " \
+                                "Both Google Play Store and Apple App Store developer's names are taken into account.",
+                            placeholder="Example: Meta")
 
 category = st.sidebar.multiselect("Category:",
-                                  df['Category'].drop_duplicates().dropna().sort_values())
+                                  df['Category'].drop_duplicates().dropna().sort_values(),
+                                  help="Searches apps by the categories they are flagged as. " \
+                                    "Some categories are grouped for consistency between Google Play Store and Apple App Store.",
+                                  placeholder="Select a category")
 
 age_rating = st.sidebar.multiselect("Age Rating:",
-                                    df['Age_Rating'].drop_duplicates().dropna().sort_values())
+                                    df['Age_Rating'].drop_duplicates().dropna().sort_values(),
+                                    help="Searches apps by their age rating. " \
+                                        "Age ratings have been standarized between Google Play Store and Apple App Store.",
+                                    placeholder="Select an age rating")
 
 price = st.sidebar.slider("Price",
                           pd.concat([df['Price_Google'],
@@ -72,7 +83,9 @@ price = st.sidebar.slider("Price",
                           (pd.concat([df['Price_Google'],
                                       df['Price_Apple']]).min(),
                            pd.concat([df['Price_Google'],
-                                      df['Price_Apple']]).max()))
+                                      df['Price_Apple']]).max()),
+                           help="Searches apps by price within the selected range. " \
+                            "Both Google Play Store and Apple App Store prices are taken into account.")
 
 rating = st.sidebar.slider("Rating",
                            pd.concat([df['Rating_Google'],
@@ -81,21 +94,37 @@ rating = st.sidebar.slider("Rating",
                                       df['Rating_Apple']]).max(),
                            (pd.concat([df['Rating_Google'],
                                        df['Rating_Apple']]).min(),
-                            pd.concat([df['Rating_Google'],
-                                       df['Rating_Apple']]).max()))
+                            pd.concat([df['Rating_Google'],df['Rating_Apple']]).max()),
+                            help="Searches apps by rating within the selected range. " \
+                                "Both Google Play Store and Apple App Store ratings are taken into account.")
 
 checkbox_keys = []
 
 key = 'google_only'
-st.sidebar.checkbox('Google only', key=key, on_change=on_change_checkbox, args=(key,))
+st.sidebar.checkbox('Google only',
+                    key=key,
+                    help="Searches apps that are available exclusively in the Google Play Store. " \
+                        'Selecting this option deselects the checkboxes "Apple only" and "Available in both".',
+                    on_change=on_change_checkbox,
+                    args=(key,))
 checkbox_keys.append(key)
 
 key = 'apple_only'
-st.sidebar.checkbox('Apple only', key=key, on_change=on_change_checkbox, args=(key,))
+st.sidebar.checkbox('Apple only',
+                    key=key,
+                    help="Searches apps that are available exclusively in the Apple App Store. " \
+                        'Selecting this option deselects the checkboxes "Google only" and "Available in both".',
+                    on_change=on_change_checkbox,
+                    args=(key,))
 checkbox_keys.append(key)
 
 key = 'both'
-st.sidebar.checkbox('Available in both', key=key, on_change=on_change_checkbox, args=(key,))
+st.sidebar.checkbox('Available in both',
+                    key=key,
+                    help="Searches apps that are available in both the Apple App Store and Google Play Store simultaneously. " \
+                        'Selecting this option deselects the checkboxes "Google only" and "Apple only".',
+                    on_change=on_change_checkbox,
+                    args=(key,))
 checkbox_keys.append(key)
 
 #Filtrat del dataset-------------------------------------------------------------------------------------------------------------
@@ -140,7 +169,8 @@ elif st.session_state['both']:
                           df_filter['In_Apple']]
 
 #MAIN BODY: Gráfics i métriques---------------------------------------------------------------------------------------------
-st.title("App Stats: Data comparison", text_alignment="center")
+st.title("📱App Stats: Data comparison📱", text_alignment="center")
+st.divider(width="stretch")
 #Métriques------------------------------------------------------------------------------------------------------------------
 #Mostrar métriques per columnes---------------------------------------------------------------------------------------------
 col_g, col_t, col_a = st.columns([0.3, 0.4, 0.3])
@@ -361,12 +391,19 @@ with tab_csv:
 
 #Mostrar informació adicional
 with tab_about:
-    st.text("Created by Adrià Ortiz Martinez - December 2026")
     st.text("Dataset compiled from the following sources:")
     st.page_link("https://www.kaggle.com/datasets/gauthamp10/google-playstore-apps/data",
                  label="Kaggle - Google Play Store Apps - by Gautham Prakash & Jithin Koshy",
                  icon="🔗")
     st.page_link("https://www.kaggle.com/datasets/gauthamp10/apple-appstore-apps",
-                     label="Kaggle - Apple AppStore Apps - by Gautham Prakash",
-                     icon="🔗")
+                 label="Kaggle - Apple AppStore Apps - by Gautham Prakash",
+                 icon="🔗")
     st.text("Dataset filtered so that Google Play Store apps have at least 5k downloads and Apple App Store apps have 10 reviews.")
+    st.divider()
+    st.text("Created by Adrià Ortiz Martinez - December 2026")
+    st.page_link("https://github.com/DarkSword710",
+                 label="GitHub",
+                 icon="🔗")
+    st.page_link("https://www.linkedin.com/in/adri%C3%A0-ortiz-martinez-1502831b6/",
+                 label="LinkedIn",
+                 icon="🔗")
